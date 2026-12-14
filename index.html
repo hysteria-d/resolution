@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hysteria — Deep Thought Comprehension AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23A78BFA'/%3E%3Cstop offset='1' stop-color='%236D28D9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M30 32c-3-9-10-16-18-16-5 0-8 3-8 8 0 7 6 12 14 13-6 2-9 6-9 10 0 4 3 7 7 7 7 0 12-6 14-14z'/%3E%3Cpath fill='url(%23g)' d='M34 32c3-9 10-16 18-16 5 0 8 3 8 8 0 7-6 12-14 13 6 2 9 6 9 10 0 4-3 7-7 7-7 0-12-6-14-14z'/%3E%3Crect x='30.8' y='14' width='2.4' height='36' rx='1.2' fill='%236D28D9'/%3E%3C/svg%3E" />
+<style>
+/* ============================================================
+   HYSTERIA — Design Tokens
+   ============================================================ */
+:root{
+  --bg-canvas:#FAF9FF;
+  --bg-sidebar:#F4F1FA;
+  --surface:#FFFFFF;
+  --brand:#6D28D9;
+  --brand-2:#7C3AED;
+  --brand-bright:#8B5CF6;
+  --lilac-100:#EDE9FE;
+  --lilac-50:#F3E8FF;
+  --lilac-user:#F3EFFF;
+  --ink:#1E1633;
+  --ink-soft:#3F3654;
+  --muted:#6B6480;
+  --faint:#9C94B3;
+  --hairline:rgba(109,40,217,.10);
+  --hairline-solid:#E6E1F2;
+  --ring:rgba(124,58,237,.28);
+  --shadow-sm:0 1px 2px rgba(30,22,51,.04), 0 2px 8px rgba(109,40,217,.05);
+  --shadow-md:0 4px 12px rgba(30,22,51,.06), 0 12px 32px rgba(109,40,217,.08);
+  --shadow-lg:0 8px 24px rgba(30,22,51,.08), 0 24px 60px rgba(109,40,217,.12);
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px;
+  --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sidebar-w:288px;
+  --ease:cubic-bezier(.22,.8,.32,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg-canvas);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+  height:100dvh;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum" 1,"cv02" 1;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;color:inherit}
+::selection{background:var(--lilac-100);color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand-bright);outline-offset:2px;border-radius:6px}
+
+/* Scrollbars */
+.scroll-area{scrollbar-width:thin;scrollbar-color:rgba(109,40,217,.22) transparent}
+.scroll-area::-webkit-scrollbar{width:8px}
+.scroll-area::-webkit-scrollbar-thumb{background:rgba(109,40,217,.18);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.scroll-area::-webkit-scrollbar-thumb:hover{background:rgba(109,40,217,.34);background-clip:content-box;border:2px solid transparent}
+
+/* ============================================================
+   App Shell
+   ============================================================ */
+.app{display:flex;height:100dvh;position:relative;overflow:hidden}
+
+/* Ambient background wash */
+.app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.07), transparent 60%),
+    radial-gradient(700px 500px at 10% 110%, rgba(192,132,252,.06), transparent 60%);
+}
+
+/* ============================================================
+   Butterfly Logo (SVG)
+   ============================================================ */
+.bfly{display:inline-block;vertical-align:middle}
+.bfly svg{display:block;width:100%;height:100%}
+.bfly .wing-l,.bfly .wing-r{transform-origin:32px 32px}
+.bfly.animated .wing-l{animation:flutterL 2.6s var(--ease) infinite}
+.bfly.animated .wing-r{animation:flutterR 2.6s var(--ease) infinite}
+@keyframes flutterL{0%,100%{transform:rotateY(0deg) scale(1)}50%{transform:rotateY(38deg) scale(.97)}}
+@keyframes flutterR{0%,100%{transform:rotateY(0deg) scale(1)}50%{transform:rotateY(-38deg) scale(.97)}}
+.bfly.breathing svg{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.06) translateY(-2px)}}
+
+/* ============================================================
+   Sidebar
+   ============================================================ */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;height:100%;
+  background:var(--bg-sidebar);
+  border-right:1px solid var(--hairline);
+  display:flex;flex-direction:column;position:relative;z-index:40;
+  transition:transform .32s var(--ease);
+}
+.sidebar__header{padding:20px 18px 14px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);user-select:none}
+.brand .bfly{width:34px;height:34px;flex-shrink:0}
+.brand__wordmark{font-size:19px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(120deg,var(--ink) 30%,var(--brand) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand__tag{font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin-top:-2px;font-weight:500}
+
+.btn-newchat{
+  margin:14px 18px 6px;display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 16px;border-radius:var(--r-md);
+  background:linear-gradient(135deg,var(--brand-2),var(--brand));
+  color:#fff;font-weight:600;font-size:14.5px;letter-spacing:.01em;
+  box-shadow:0 4px 14px rgba(109,40,217,.28);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),filter .18s;
+}
+.btn-newchat:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(109,40,217,.34);filter:brightness(1.05)}
+.btn-newchat:active{transform:translateY(0)}
+.btn-newchat .bfly{width:19px;height:19px;filter:brightness(0) invert(1)}
+
+.search-wrap{padding:10px 18px 8px;position:relative}
+.search-wrap svg{position:absolute;left:31px;top:50%;transform:translateY(-46%);width:15px;height:15px;color:var(--faint);pointer-events:none}
+.search-input{
+  width:100%;padding:10px 12px 10px 36px;border-radius:var(--r-md);
+  border:1px solid var(--hairline-solid);background:rgba(255,255,255,.7);
+  font-size:13.5px;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.search-input::placeholder{color:var(--faint)}
+.search-input:focus{outline:none;border-color:var(--brand-bright);background:#fff;box-shadow:0 0 0 3px var(--ring)}
+
+.thread-list{flex:1;overflow-y:auto;padding:6px 12px 12px}
+.thread-group__label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:14px 8px 6px}
+.thread{
+  display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+  padding:10px 11px;border-radius:var(--r-md);margin-bottom:2px;
+  transition:background .16s,box-shadow .16s;border:1px solid transparent;position:relative;
+}
+.thread:hover{background:rgba(255,255,255,.75);border-color:var(--hairline)}
+.thread.is-active{background:var(--surface);border-color:rgba(109,40,217,.18);box-shadow:var(--shadow-sm)}
+.thread.is-active::before{content:"";position:absolute;left:-1px;top:22%;bottom:22%;width:3px;border-radius:3px;background:linear-gradient(var(--brand-bright),var(--brand))}
+.thread__icon{width:26px;height:26px;border-radius:8px;background:var(--lilac-100);color:var(--brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700}
+.thread.is-active .thread__icon{background:linear-gradient(135deg,var(--brand-2),var(--brand));color:#fff}
+.thread__body{min-width:0;flex:1}
+.thread__title{font-size:13.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.thread.is-active .thread__title{color:var(--ink)}
+.thread__meta{font-size:11.5px;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread__badge{font-size:10px;font-weight:600;color:var(--brand);background:var(--lilac-100);border-radius:99px;padding:2px 8px;margin-top:5px;display:inline-block;letter-spacing:.02em}
+.thread-empty{padding:24px 14px;text-align:center;color:var(--faint);font-size:13px}
+
+.sidebar__footer{padding:10px 12px 14px;border-top:1px solid var(--hairline)}
+.util-row{display:flex;gap:6px}
+.util-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 8px;border-radius:var(--r-md);font-size:12.5px;font-weight:600;color:var(--muted);
+  transition:background .16s,color .16s;
+}
+.util-btn:hover{background:rgba(255,255,255,.8);color:var(--brand)}
+.util-btn svg{width:15px;height:15px}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 8px 2px;margin-top:6px}
+.user-chip__avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#C4B5FD,#8B5CF6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.user-chip__name{font-size:13px;font-weight:600;color:var(--ink-soft)}
+.user-chip__plan{font-size:11px;color:var(--faint)}
+
+/* ============================================================
+   Main Workspace
+   ============================================================ */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;z-index:1}
+
+.topbar{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 24px;border-bottom:1px solid var(--hairline);
+  background:rgba(250,249,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  position:relative;z-index:30;
+}
+.btn-menu{display:none;width:38px;height:38px;border-radius:var(--r-sm);align-items:center;justify-content:center;color:var(--ink-soft);transition:background .16s}
+.btn-menu:hover{background:var(--lilac-100)}
+.btn-menu svg{width:20px;height:20px}
+.topbar__title{min-width:0}
+.topbar__conv{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__sub{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot-live{width:6px;height:6px;border-radius:50%;background:#A78BFA;box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+.topbar__spacer{flex:1}
+
+/* Precision segmented control (topbar) */
+.seg{display:flex;background:rgba(255,255,255,.8);border:1px solid var(--hairline-solid);border-radius:99px;padding:3px;gap:2px;box-shadow:var(--shadow-sm)}
+.seg button{
+  padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--muted);
+  transition:all .2s var(--ease);white-space:nowrap;
+}
+.seg button:hover{color:var(--brand)}
+.seg button.on{background:linear-gradient(135deg,var(--brand-2),var(--brand));color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.icon-btn{
+  width:38px;height:38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:background .16s,color .16s;border:1px solid transparent;
+}
+.icon-btn:hover{background:var(--lilac-100);color:var(--brand)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ============================================================
+   Chat Stream
+   ============================================================ */
+.chat-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.chat-inner{max-width:820px;margin:0 auto;padding:28px 24px 16px;display:flex;flex-direction:column;gap:26px}
+
+/* Welcome / empty state */
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 12px 24px;animation:riseIn .6s var(--ease) both}
+.welcome .bfly{width:88px;height:88px;margin-bottom:22px}
+.welcome h1{font-size:clamp(24px,3.4vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.25;color:var(--ink);max-width:520px}
+.welcome h1 em{font-style:normal;background:linear-gradient(120deg,var(--brand-2),#A855F7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.welcome p{margin-top:10px;color:var(--muted);font-size:15px;max-width:460px;line-height:1.7}
+.starter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:34px;width:100%;max-width:640px}
+.starter{
+  text-align:left;background:var(--surface);border:1px solid var(--hairline-solid);border-radius:var(--r-lg);
+  padding:16px 17px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+}
+.starter::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,92,246,.05),transparent 55%);opacity:0;transition:opacity .2s}
+.starter:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:rgba(109,40,217,.28)}
+.starter:hover::after{opacity:1}
+.starter__icon{width:32px;height:32px;border-radius:10px;background:var(--lilac-100);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.starter__icon svg{width:16px;height:16px}
+.starter__title{font-size:13.5px;font-weight:700;color:var(--ink)}
+.starter__desc{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+
+/* Messages */
+.msg{display:flex;gap:14px;animation:riseIn .45s var(--ease) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.avatar{width:36px;height:36px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+.avatar--ai{background:linear-gradient(150deg,#F6F2FF,#EDE9FE);border:1px solid rgba(109,40,217,.16)}
+.avatar--ai .bfly{width:24px;height:24px}
+.avatar--user{background:linear-gradient(135deg,#DDD3F5,#C4B5FD);color:#4C3187;font-size:13px;font-weight:700}
+.msg__col{flex:1;min-width:0}
+.msg__head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.msg__who{font-size:13px;font-weight:700;color:var(--ink)}
+.msg__time{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+.msg--user{flex-direction:row-reverse}
+.msg--user .msg__col{display:flex;flex-direction:column;align-items:flex-end}
+.msg--user .bubble{
+  background:var(--lilac-user);border:1px solid rgba(109,40,217,.12);
+  border-radius:var(--r-lg) 4px var(--r-lg) var(--r-lg);
+  padding:13px 17px;max-width:min(560px,88%);font-size:14.5px;line-height:1.65;color:var(--ink-soft);
+  box-shadow:var(--shadow-sm);
+}
+.msg--ai .answer{
+  background:var(--surface);border:1px solid var(--hairline-solid);border-radius:4px var(--r-lg) var(--r-lg) var(--r-lg);
+  padding:18px 22px;box-shadow:var(--shadow-sm);line-height:1.75;font-size:14.8px;color:var(--ink-soft);
+}
+
+/* Thought comprehension pill */
+.tc{margin-bottom:10px}
+.tc__pill{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;
+  background:linear-gradient(120deg,rgba(237,233,254,.85),rgba(243,232,255,.85));
+  border:1px solid rgba(109,40,217,.16);font-size:12px;font-weight:600;color:var(--brand);
+  cursor:pointer;transition:box-shadow .2s,transform .2s var(--ease);max-width:100%;
+}
+.tc__pill:hover{box-shadow:0 2px 12px rgba(109,40,217,.16);transform:translateY(-1px)}
+.tc__pill svg.tc-chevron{width:13px;height:13px;transition:transform .28s var(--ease);flex-shrink:0}
+.tc.open .tc__pill svg.tc-chevron{transform:rotate(180deg)}
+.tc__spark{width:13px;height:13px;flex-shrink:0}
+.tc__detail{
+  max-height:0;overflow:hidden;transition:max-height .38s var(--ease),opacity .3s;opacity:0;
+  margin-top:0;border-radius:var(--r-md);
+}
+.tc.open .tc__detail{max-height:340px;opacity:1;margin-top:8px}
+.tc__detail-inner{
+  background:rgba(243,232,255,.4);border:1px dashed rgba(109,40,217,.25);border-radius:var(--r-md);
+  padding:14px 17px;font-size:12.8px;color:var(--muted);line-height:1.7;
+}
+.tc__row{display:flex;gap:8px;margin-bottom:7px}
+.tc__row:last-child{margin-bottom:0}
+.tc__k{font-weight:700;color:var(--brand);flex-shrink:0;min-width:86px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:1px}
+.tc__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tc__tag{font-size:11px;font-weight:600;color:var(--brand);background:#fff;border:1px solid rgba(109,40,217,.18);border-radius:99px;padding:3px 10px}
+
+/* Answer typography */
+.answer h3{font-size:15px;font-weight:700;color:var(--ink);margin:18px 0 8px;letter-spacing:-.01em}
+.answer h3:first-child{margin-top:0}
+.answer p{margin:9px 0}
+.answer ul,.answer ol{margin:9px 0 9px 4px;padding-left:18px}
+.answer li{margin:5px 0}
+.answer li::marker{color:var(--brand-bright)}
+.answer strong{color:var(--ink);font-weight:700}
+.answer code.inline{font-family:var(--mono);font-size:.86em;background:var(--lilac-100);color:var(--brand);padding:2px 7px;border-radius:6px}
+.answer .codeblock{
+  background:#221A3A;color:#E9E4F7;border-radius:var(--r-md);padding:15px 18px;margin:12px 0;
+  font-family:var(--mono);font-size:12.8px;line-height:1.65;overflow-x:auto;position:relative;
+}
+.answer .codeblock .cm{color:#8E82AD}
+.answer .codeblock .kw{color:#C4B5FD}
+.answer .codeblock .st{color:#F0ABFC}
+.callout{
+  display:flex;gap:10px;background:linear-gradient(120deg,rgba(237,233,254,.55),rgba(255,255,255,.6));
+  border-left:3px solid var(--brand-bright);border-radius:0 var(--r-md) var(--r-md) 0;
+  padding:12px 16px;margin:12px 0;font-size:13.5px;color:var(--ink-soft);
+}
+.callout svg{width:16px;height:16px;color:var(--brand);flex-shrink:0;margin-top:2px}
+
+/* Message actions */
+.msg-actions{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.act{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--faint);
+  padding:6px 11px;border-radius:99px;border:1px solid transparent;transition:all .16s var(--ease);
+}
+.act svg{width:13px;height:13px}
+.act:hover{color:var(--brand);background:var(--lilac-100);border-color:rgba(109,40,217,.14)}
+.act.copied{color:#16A34A;background:rgba(22,163,74,.08)}
+
+/* Thinking indicator */
+.thinking{display:flex;align-items:center;gap:12px;padding:4px 2px}
+.thinking .bfly{width:24px;height:24px}
+.thinking .bfly .wing-l{animation:flutterL 1.1s var(--ease) infinite}
+.thinking .bfly .wing-r{animation:flutterR 1.1s var(--ease) infinite}
+.thinking__label{font-size:13px;color:var(--muted);font-weight:500}
+.thinking__label .dots::after{content:"";animation:dots 1.6s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"·"}50%{content:"··"}75%{content:"···"}}
+.thinking__stage{font-size:11.5px;color:var(--faint);font-style:italic}
+
+/* ============================================================
+   Composer
+   ============================================================ */
+.composer-zone{padding:10px 24px 20px;background:linear-gradient(to top,var(--bg-canvas) 65%,transparent)}
+.composer{max-width:820px;margin:0 auto}
+.composer__card{
+  background:var(--surface);border:1px solid var(--hairline-solid);border-radius:var(--r-xl);
+  box-shadow:var(--shadow-md);padding:12px 14px 10px;
+  transition:border-color .22s,box-shadow .22s;
+}
+.composer__card:focus-within{border-color:var(--brand-bright);box-shadow:0 0 0 4px var(--ring),var(--shadow-md)}
+.composer textarea{
+  width:100%;border:none;resize:none;background:transparent;outline:none;
+  font-size:15px;line-height:1.6;color:var(--ink);max-height:180px;padding:6px 6px 4px;
+}
+.composer textarea::placeholder{color:var(--faint)}
+.composer__bar{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chip-tool{
+  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted);
+  padding:7px 12px;border-radius:99px;border:1px solid var(--hairline-solid);background:rgba(244,241,250,.5);
+  transition:all .18s var(--ease);
+}
+.chip-tool svg{width:14px;height:14px}
+.chip-tool:hover{border-color:rgba(109,40,217,.3);color:var(--brand);background:var(--lilac-50)}
+.chip-tool.on{color:var(--brand);background:var(--lilac-100);border-color:rgba(109,40,217,.35)}
+.chip-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.composer__spacer{flex:1}
+.hint{font-size:11px;color:var(--faint);white-space:nowrap}
+.hint kbd{font-family:var(--font);font-size:10px;background:var(--bg-sidebar);border:1px solid var(--hairline-solid);border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-weight:600;color:var(--muted)}
+.btn-send{
+  width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--brand-2),var(--brand));color:#fff;flex-shrink:0;
+  box-shadow:0 4px 14px rgba(109,40,217,.35);transition:transform .18s var(--ease),box-shadow .18s,opacity .18s;
+}
+.btn-send svg{width:18px;height:18px}
+.btn-send:hover:not(:disabled){transform:translateY(-2px) scale(1.03);box-shadow:0 8px 20px rgba(109,40,217,.42)}
+.btn-send:active:not(:disabled){transform:scale(.96)}
+.btn-send:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.composer__foot{display:flex;justify-content:center;margin-top:9px;font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+
+/* Focus toggle popover */
+.focus-pop{
+  position:absolute;bottom:calc(100% + 10px);left:0;width:270px;background:var(--surface);
+  border:1px solid var(--hairline-solid);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);
+  padding:14px;z-index:50;opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;
+  transition:all .22s var(--ease);
+}
+.focus-pop.show{opacity:1;transform:none;pointer-events:auto}
+.focus-pop h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:10px;font-weight:700}
+.focus-opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 10px;border-radius:var(--r-sm);transition:background .15s}
+.focus-opt:hover{background:var(--lilac-50)}
+.focus-opt .check{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--hairline-solid);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s;color:transparent}
+.focus-opt.on .check{background:var(--brand);border-color:var(--brand);color:#fff}
+.focus-opt .check svg{width:11px;height:11px}
+.focus-opt__t{font-size:13px;font-weight:600;color:var(--ink-soft)}
+.focus-opt__d{font-size:11px;color:var(--faint);line-height:1.4}
+.focus-anchor{position:relative}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:11px 20px;border-radius:99px;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:100;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast svg{width:15px;height:15px;color:#A78BFA}
+
+/* Scrim for mobile drawer */
+.scrim{position:fixed;inset:0;background:rgba(30,22,51,.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+.scrim.show{opacity:1;pointer-events:auto}
+
+/* Jump-to-latest */
+.jump-latest{
+  position:absolute;left:50%;bottom:8px;transform:translateX(-50%) translateY(6px);
+  display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--hairline-solid);
+  box-shadow:var(--shadow-md);border-radius:99px;padding:8px 15px;font-size:12.5px;font-weight:600;color:var(--brand);
+  opacity:0;pointer-events:none;transition:all .25s var(--ease);z-index:20;
+}
+.jump-latest.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.jump-latest svg{width:14px;height:14px}
+
+/* Settings modal */
+.modal-scrim{position:fixed;inset:0;background:rgba(30,22,51,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-scrim.show{opacity:1;pointer-events:auto}
+.modal{
+  width:min(440px,calc(100vw - 40px));background:var(--surface);border-radius:var(--r-xl);
+  box-shadow:var(--shadow-lg);padding:26px 28px;transform:scale(.96) translateY(10px);transition:transform .28s var(--ease);
+}
+.modal-scrim.show .modal{transform:none}
+.modal h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.modal h3 .bfly{width:24px;height:24px}
+.modal .m-sub{font-size:12.5px;color:var(--muted);margin:4px 0 20px}
+.m-field{margin-bottom:18px}
+.m-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-bottom:8px}
+.m-desc{font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.5}
+.m-close{position:absolute;top:18px;right:18px}
+.modal{position:relative}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:900px){
+  .seg .seg-label-full{display:none}
+}
+@media (max-width:760px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-102%);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .btn-menu{display:flex}
+  .topbar{padding:12px 16px}
+  .chat-inner{padding:20px 16px 12px}
+  .composer-zone{padding:8px 14px 16px}
+  .starter-grid{grid-template-columns:1fr}
+  .hint{display:none}
+  .topbar__sub{display:none}
+}
+@media (min-width:761px){
+  .sidebar{transform:none !important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar__header">
+      <a class="brand" href="#" onclick="return false">
+        <span class="bfly breathing" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="wg1" x1="4" y1="10" x2="60" y2="54" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A78BFA"/><stop offset="1" stop-color="#6D28D9"/>
+            </linearGradient>
+            <linearGradient id="wg2" x1="60" y1="10" x2="4" y2="54" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#C4B5FD"/><stop offset="1" stop-color="#7C3AED"/>
+            </linearGradient>
+          </defs>
+          <g class="wing-l">
+            <path d="M30 31C27 21 20.5 14 13 14c-5 0-8.5 3.2-8.5 8 0 7 6 12 13.6 13C12.5 37 10 40.5 10 44c0 4 3 7 7 7 6.6 0 11.4-6 13-14Z" fill="url(#wg1)" opacity=".92"/>
+            <path d="M25.5 22.5c-2.8-3-6.4-4.8-9.8-4.9M24.5 40c-2.6 2.2-5.6 3.3-8.4 3.2" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <g class="wing-r">
+            <path d="M34 31c3-10 9.5-17 17-17 5 0 8.5 3.2 8.5 8 0 7-6 12-13.6 13 2.6 2 5.1 5.5 5.1 9 0 4-3 7-7 7-6.6 0-11.4-6-13-14Z" fill="url(#wg2)" opacity=".92"/>
+            <path d="M38.5 22.5c2.8-3 6.4-4.8 9.8-4.9M39.5 40c2.6 2.2 5.6 3.3 8.4 3.2" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+          <rect x="30.7" y="13" width="2.6" height="38" rx="1.3" fill="#4C1D95"/>
+          <path d="M31.5 14c-1.5-3-3.8-5-6.5-5.8M32.5 14c1.5-3 3.8-5 6.5-5.8" stroke="#4C1D95" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="24.4" cy="7.6" r="1.5" fill="#7C3AED"/><circle cx="39.6" cy="7.6" r="1.5" fill="#7C3AED"/>
+        </svg></span>
+        <span>
+          <div class="brand__wordmark">Hysteria</div>
+          <div class="brand__tag">deep thought comprehension</div>
+        </span>
+      </a>
+    </div>
+
+    <button class="btn-newchat" id="btnNewChat">
+      <span class="bfly"><svg viewBox="0 0 64 64" fill="none"><path fill="currentColor" d="M30 32c-3-9-10-16-18-16-5 0-8 3-8 8 0 7 6 12 14 13-6 2-9 6-9 10 0 4 3 7 7 7 7 0 12-6 14-14zM34 32c3-9 10-16 18-16 5 0 8 3 8 8 0 7-6 12-14 13 6 2 9 6 9 10 0 4-3 7-7 7-7 0-12-6-14-14z"/><rect x="30.8" y="14" width="2.4" height="36" rx="1.2" fill="currentColor"/></svg></span>
+      New Thought
+    </button>
+
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search conversations…" aria-label="Search conversations" />
+    </div>
+
+    <nav class="thread-list scroll-area" id="threadList" aria-label="Recent conversations"></nav>
+
+    <div class="sidebar__footer">
+      <div class="util-row">
+        <button class="util-btn" id="btnSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          Settings
+        </button>
+        <button class="util-btn" id="btnDefaults">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+          Precision defaults
+        </button>
+      </div>
+      <div class="user-chip">
+        <div class="user-chip__avatar">AV</div>
+        <div>
+          <div class="user-chip__name">Aria Voss</div>
+          <div class="user-chip__plan">Hysteria Pro · Clarity tier</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ================= Main ================= -->
+  <main class="main">
+    <header class="topbar">
+      <button class="btn-menu" id="btnMenu" aria-label="Open sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="topbar__title">
+        <div class="topbar__conv" id="convTitle">Untitled thought</div>
+        <div class="topbar__sub"><span class="dot-live"></span><span id="convSub">Comprehension engine ready</span></div>
+      </div>
+      <div class="topbar__spacer"></div>
+      <div class="seg" role="group" aria-label="Response precision">
+        <button data-depth="concise">Concise</button>
+        <button data-depth="balanced" class="on">Balanced</button>
+        <button data-depth="deep">Deep &amp; Exact</button>
+      </div>
+      <button class="icon-btn" id="btnTopSettings" aria-label="Appearance settings" title="Appearance &amp; defaults">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </header>
+
+    <div class="chat-scroll scroll-area" id="chatScroll" style="position:relative">
+      <div class="chat-inner" id="chatInner"></div>
+      <button class="jump-latest" id="jumpLatest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
+        Jump to latest
+      </button>
+    </div>
+
+    <div class="composer-zone">
+      <div class="composer">
+        <div class="composer__card">
+          <textarea id="promptInput" rows="1" placeholder="Share your thought — even if it's unfinished…" aria-label="Message Hysteria"></textarea>
+          <div class="composer__bar">
+            <button class="chip-tool" id="btnAttach" title="Attach context">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+              Attach
+            </button>
+            <button class="chip-tool" id="btnClarify" title="Help me clarify this thought">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><path d="M12 17h.01"/></svg>
+              Clarify my thought
+            </button>
+            <div class="focus-anchor">
+              <button class="chip-tool" id="btnFocus" title="Focus toggles">
+                <span class="chip-dot"></span><span id="focusCount">Focus modes</span>
+              </button>
+              <div class="focus-pop" id="focusPop" role="menu">
+                <h4>Steer the response</h4>
+                <button class="focus-opt on" data-focus="clarify"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><span class="focus-opt__t">Clarify Intent</span><br/><span class="focus-opt__d">Surface assumptions before answering</span></span></button>
+                <button class="focus-opt" data-focus="steps"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><span class="focus-opt__t">Step-by-Step</span><br/><span class="focus-opt__d">Decompose into ordered, verifiable steps</span></span></button>
+                <button class="focus-opt" data-focus="direct"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><span class="focus-opt__t">Direct Answer</span><br/><span class="focus-opt__d">Conclusion first, minimal preamble</span></span></button>
+              </div>
+            </div>
+            <div class="composer__spacer"></div>
+            <span class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline</span>
+            <button class="btn-send" id="btnSend" disabled aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="composer__foot">Hysteria interprets intent, nuance &amp; subtext — verify critical facts independently.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg">Copied</span></div>
+
+<!-- Settings modal -->
+<div class="modal-scrim" id="modalScrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="icon-btn m-close" id="btnModalClose" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h3 id="modalTitle"><span class="bfly"><svg viewBox="0 0 64 64" fill="none"><path fill="#8B5CF6" d="M30 32c-3-9-10-16-18-16-5 0-8 3-8 8 0 7 6 12 14 13-6 2-9 6-9 10 0 4 3 7 7 7 7 0 12-6 14-14zM34 32c3-9 10-16 18-16 5 0 8 3 8 8 0 7-6 12-14 13 6 2 9 6 9 10 0 4-3 7-7 7-7 0-12-6-14-14z"/><rect x="30.8" y="14" width="2.4" height="36" rx="1.2" fill="#4C1D95"/></svg></span> Preferences</h3>
+    <p class="m-sub">Defaults that shape how Hysteria reads and answers you.</p>
+    <div class="m-field">
+      <div class="m-label">Default precision depth</div>
+      <div class="seg" id="segDefault" style="width:max-content">
+        <button data-depth="concise">Concise</button>
+        <button data-depth="balanced" class="on">Balanced</button>
+        <button data-depth="deep">Deep &amp; Exact</button>
+      </div>
+      <div class="m-desc">Applied to every new thought. You can always override per conversation.</div>
+    </div>
+    <div class="m-field">
+      <div class="m-label">Thought Comprehension bar</div>
+      <div class="seg" id="segTc" style="width:max-content">
+        <button data-tc="expanded" >Expanded</button>
+        <button data-tc="collapsed" class="on">Collapsed</button>
+        <button data-tc="off">Hidden</button>
+      </div>
+      <div class="m-desc">How the “reading intent” summary appears above each answer.</div>
+    </div>
+    <div class="m-field">
+      <div class="m-label">Motion</div>
+      <div class="seg" id="segMotion" style="width:max-content">
+        <button data-mo="calm" class="on">Calm</button>
+        <button data-mo="still">Still</button>
+      </div>
+      <div class="m-desc">“Still” disables butterfly flutter and ambient animation.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Hysteria — interactive frontend
+   ============================================================ */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+
+const state = {
+  depth:'balanced',
+  focus:{clarify:true,steps:false,direct:false},
+  tcPref:'collapsed',
+  motion:'calm',
+  busy:false,
+};
+
+/* ---------- Butterfly avatar markup ---------- */
+const BFLY_SVG = `<svg viewBox="0 0 64 64" fill="none">
+  <defs><linearGradient id="ag1" x1="4" y1="10" x2="60" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#A78BFA"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs>
+  <g class="wing-l"><path d="M30 31C27 21 20.5 14 13 14c-5 0-8.5 3.2-8.5 8 0 7 6 12 13.6 13C12.5 37 10 40.5 10 44c0 4 3 7 7 7 6.6 0 11.4-6 13-14Z" fill="url(#ag1)" opacity=".92"/><path d="M25.5 22.5c-2.8-3-6.4-4.8-9.8-4.9M24.5 40c-2.6 2.2-5.6 3.3-8.4 3.2" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/></g>
+  <g class="wing-r"><path d="M34 31c3-10 9.5-17 17-17 5 0 8.5 3.2 8.5 8 0 7-6 12-13.6 13 2.6 2 5.1 5.5 5.1 9 0 4-3 7-7 7-6.6 0-11.4-6-13-14Z" fill="url(#ag1)" opacity=".92"/><path d="M38.5 22.5c2.8-3 6.4-4.8 9.8-4.9M39.5 40c2.6 2.2 5.6 3.3 8.4 3.2" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/></g>
+  <rect x="30.7" y="13" width="2.6" height="38" rx="1.3" fill="#4C1D95"/>
+  <path d="M31.5 14c-1.5-3-3.8-5-6.5-5.8M32.5 14c1.5-3 3.8-5 6.5-5.8" stroke="#4C1D95" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="24.4" cy="7.6" r="1.5" fill="#7C3AED"/><circle cx="39.6" cy="7.6" r="1.5" fill="#7C3AED"/>
+</svg>`;
+const bfly = (cls='') => `<span class="bfly ${cls}" aria-hidden="true">${BFLY_SVG}</span>`;
+
+/* ---------- Icons ---------- */
+const IC = {
+  copy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  refine:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  rephrase:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`,
+  regen:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`,
+  spark:`<svg class="tc__spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>`,
+  chev:`<svg class="tc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
+  bulb:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>`,
+  layers:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>`,
+  compass:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z"/></svg>`,
+  pen:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+};
+
+/* ---------- Threads data ---------- */
+let threads = [
+  {id:1, group:'Today', title:'Untangling a vague career crossroads', meta:'Decision framing · 6 thoughts', badge:'Nuance map', seed:'career'},
+  {id:2, group:'Today', title:'Refactor notes: async pipeline edge cases', meta:'Code review · 12 thoughts', badge:'Precision', seed:'async'},
+  {id:3, group:'Previous 7 Days', title:'Explaining vector DBs to non-technical execs', meta:'Analogy crafting · 9 thoughts', badge:'Tone match', seed:'vector'},
+  {id:4, group:'Previous 7 Days', title:'Draft apology email with right emotional weight', meta:'Subtext tuning · 4 thoughts', badge:'Empathy', seed:'email'},
+  {id:5, group:'Previous 7 Days', title:'Comparing state mgmt libraries tradeoffs', meta:'Comparison matrix · 8 thoughts', badge:'Tradeoffs', seed:'state'},
+];
+let activeThread = null;
+
+function renderThreads(filter=''){
+  const list = $('#threadList');
+  const q = filter.trim().toLowerCase();
+  const visible = threads.filter(t=>!q || t.title.toLowerCase().includes(q) || t.meta.toLowerCase().includes(q));
+  if(!visible.length){ list.innerHTML = `<div class="thread-empty">No thoughts match “${escapeHtml(filter)}”.</div>`; return; }
+  const groups = [...new Set(visible.map(t=>t.group))];
+  list.innerHTML = groups.map(g=>`
+    <div class="thread-group">
+      <div class="thread-group__label">${g}</div>
+      ${visible.filter(t=>t.group===g).map(t=>`
+        <button class="thread ${t.id===activeThread?'is-active':''}" data-id="${t.id}">
+          <span class="thread__icon">${t.title.charAt(0)}</span>
+          <span class="thread__body">
+            <div class="thread__title">${escapeHtml(t.title)}</div>
+            <div class="thread__meta">${t.meta}</div>
+            <span class="thread__badge">${t.badge}</span>
+          </span>
+        </button>`).join('')}
+    </div>`).join('');
+  $$('.thread',list).forEach(el=>el.addEventListener('click',()=>{
+    openThread(+el.dataset.id); closeDrawer();
+  }));
+}
+
+/* ---------- Demo conversation for existing threads ---------- */
+function openThread(id){
+  activeThread = id;
+  const t = threads.find(x=>x.id===id);
+  $('#convTitle').textContent = t.title;
+  $('#convSub').textContent = `${t.meta.split('·')[0].trim()} · restored context`;
+  renderThreads($('#searchInput').value);
+  const chat = $('#chatInner');
+  chat.innerHTML = '';
+  appendUser(t.seed==='career'
+    ? "I keep flip-flopping between staying at my stable job and joining a risky startup. I know the numbers side of it — but honestly I think what's really bothering me is something else. Can you help me figure out what I'm actually asking?"
+    : pickDemoQuestion(t.seed));
+  appendAI(demoAnswerFor(t.seed), demoComprehension(t), true);
+  scrollBottom(true);
+}
+function pickDemoQuestion(seed){
+  return {
+    async:"Our async pipeline sometimes deadlocks under load but never in staging. What am I not seeing?",
+    vector:"Explain vector databases to our exec team — no jargon, but don't dumb it down.",
+    email:"Help me write an apology to a client. It needs to own the mistake without sounding groveling or legal-risky.",
+    state:"Redux vs Zustand vs signals — I keep getting hot takes, give me the actual tradeoffs."
+  }[seed] || "Walk me through this properly.";
+}
+function demoComprehension(t){
+  return {
+    intent:'Nuanced comparison + actionable steps',
+    tone:'Clear & direct',
+    subtext:'Underlying concern about reversibility of the decision, not raw compensation.',
+    ambiguity:'“Worth it” was undefined — interpreted as 3-year expected growth, risk-adjusted.',
+    tags:['Intent mapped','Ambiguity resolved','Context carried from earlier turns']
+  };
+}
+function demoAnswerFor(seed){
+  if(seed==='career') return `
+    <p>You're right that the numbers aren't the real question. Reading beneath your wording, three distinct worries are tangled together — let's separate them so each can be answered on its own terms.</p>
+    <h3>What you appear to actually be asking</h3>
+    <ul>
+      <li><strong>“Which choice keeps a door open?”</strong> — reversibility, not salary. Your hesitation spikes whenever the move sounds permanent.</li>
+      <li><strong>“Will I regret safety more than instability?”</strong> — a regret-minimization question, best answered forward-looking, not analytically.</li>
+      <li><strong>“Am I leaving because of toward, or away?”</strong> — fleeing boredom reads differently than running toward a mission.</li>
+    </ul>
+    <h3>A precise way to decide</h3>
+    <ol>
+      <li>Write the <strong>reversal cost</strong> of each path in concrete terms (months, savings, reputation).</li>
+      <li>Run a <strong>12-week trial constraint</strong>: what would make each option feel validated by March?</li>
+      <li>Name the emotion you'd feel if the <em>other</em> path publicly succeeded tomorrow. That signal is usually the answer.</li>
+    </ol>
+    <div class="callout">${IC.bulb}<span>If you tell me which of the three worries feels loudest, I can pressure-test just that one — precisely.</span></div>`;
+  if(seed==='async') return `
+    <p>Deadlocks that vanish in staging almost always come from <strong>load-dependent ordering</strong>, not logic errors. The usual suspects:</p>
+    <ul>
+      <li><strong>Bounded executor starvation</strong> — tasks awaiting other tasks on the same fixed pool. Staging's low concurrency hides it.</li>
+      <li><strong>Lock-acquisition interleavings</strong> only reachable when two callbacks land within microseconds.</li>
+      <li><strong>Backpressure cycles</strong> — a full channel blocks the producer that would drain it.</li>
+    </ul>
+    <div class="codeblock"><span class="cm">// Instrument: log (task_id, held_locks, waiting_on) at submit &amp; await</span>\n<span class="kw">with</span> trace(<span class="st">"await_graph"</span>):\n    <span class="kw">await</span> dep.drain(timeout=<span class="st">2.0</span>)  <span class="cm"># cycle shows up as mutual timeouts</span></div>
+    <p>Reproduce deterministically by pinning the pool to <code class="inline">size=2</code> and replaying production arrival timestamps.</p>`;
+  return `
+    <p>Here's the layered read of your request, and a structured answer calibrated to it.</p>
+    <h3>The core distinction</h3>
+    <ul><li><strong>Where truth lives</strong> — derived vs. source state, and who may mutate it.</li><li><strong>Granularity of updates</strong> — store-wide rerenders vs. fine-grained subscriptions.</li><li><strong>Escape hatches</strong> — middleware, devtools, and testability at scale.</li></ul>
+    <div class="callout">${IC.bulb}<span>Ask me to go deeper on any single axis — I'll keep the comparison exact and free of hot takes.</span></div>`;
+}
+
+/* ---------- Welcome state ---------- */
+function showWelcome(){
+  activeThread = null;
+  $('#convTitle').textContent = 'Untitled thought';
+  $('#convSub').textContent = 'Comprehension engine ready';
+  renderThreads($('#searchInput').value);
+  $('#chatInner').innerHTML = `
+    <section class="welcome">
+      ${bfly('animated breathing')}
+      <h1>Share your thought — <em>even if it's unfinished.</em></h1>
+      <p>Hysteria reads intent, nuance and subtext beneath your words, then answers with calm precision. No rephrasing required.</p>
+      <div class="starter-grid">
+        <button class="starter" data-prompt="I have a messy half-formed idea about switching teams at work. Help me untangle what I'm actually worried about.">
+          <div class="starter__icon">${IC.layers}</div>
+          <div class="starter__title">Untangle a fuzzy decision</div>
+          <div class="starter__desc">Turn a knot of mixed concerns into clearly separated questions.</div>
+        </button>
+        <button class="starter" data-prompt="Explain the real tradeoffs between REST and gRPC for our mobile clients — concise, but don't skip the sharp edges.">
+          <div class="starter__icon">${IC.compass}</div>
+          <div class="starter__title">Compare with precision</div>
+          <div class="starter__desc">Balanced, decision-ready tradeoffs — no recycled hot takes.</div>
+        </button>
+        <button class="starter" data-prompt="Draft a short note declining a partnership. Warm relationship must survive, but the answer is genuinely no.">
+          <div class="starter__icon">${IC.pen}</div>
+          <div class="starter__title">Calibrate emotional tone</div>
+          <div class="starter__desc">Say the hard thing with exactly the right warmth and firmness.</div>
+        </button>
+        <button class="starter" data-prompt="This bug report is vague — walk me through how to interrogate it into a reproducible, step-by-step diagnosis.">
+          <div class="starter__icon">${IC.bulb}</div>
+          <div class="starter__title">Sharpen a vague problem</div>
+          <div class="starter__desc">From ambiguous symptom to structured, testable investigation plan.</div>
+        </button>
+      </div>
+    </section>`;
+  $$('.starter').forEach(b=>b.addEventListener('click',()=>{
+    const ta = $('#promptInput'); ta.value = b.dataset.prompt; autosize(ta); updateSend(); ta.focus();
+  }));
+}
+
+/* ---------- Message rendering ---------- */
+function nowTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function appendUser(text){
+  const welcome = $('.welcome'); if(welcome) welcome.remove();
+  const el = document.createElement('div');
+  el.className = 'msg msg--user';
+  el.innerHTML = `
+    <div class="avatar avatar--user">AV</div>
+    <div class="msg__col">
+      <div class="msg__head"><span class="msg__time">${nowTime()}</span></div>
+      <div class="bubble">${escapeHtml(text).replace(/\n/g,'<br/>')}</div>
+    </div>`;
+  $('#chatInner').appendChild(el);
+  scrollBottom();
+}
+
+function comprehensionHTML(c){
+  if(state.tcPref==='off') return '';
+  const openCls = state.tcPref==='expanded' ? 'open' : '';
+  return `
+  <div class="tc ${openCls}">
+    <button class="tc__pill" aria-expanded="${openCls? 'true':'false'}">
+      ${IC.spark}<span>Understood: ${c.intent} • Tone: ${c.tone}</span>${IC.chev}
+    </button>
+    <div class="tc__detail"><div class="tc__detail-inner">
+      <div class="tc__row"><span class="tc__k">Subtext</span><span>${c.subtext}</span></div>
+      <div class="tc__row"><span class="tc__k">Ambiguity</span><span>${c.ambiguity}</span></div>
+      <div class="tc__tags">${c.tags.map(t=>`<span class="tc__tag">${t}</span>`).join('')}</div>
+    </div></div>
+  </div>`;
+}
+
+function appendAI(html, c, instant=false){
+  const el = document.createElement('div');
+  el.className = 'msg msg--ai';
+  el.innerHTML = `
+    <div class="avatar avatar--ai">${bfly()}</div>
+    <div class="msg__col">
+      <div class="msg__head"><span class="msg__who">Hysteria</span><span class="msg__time">${nowTime()}</span></div>
+      ${typeof c==='object' ? comprehensionHTML(c) : ''}
+      <div class="answer">${html}</div>
+      <div class="msg-actions">
+        <button class="act" data-a="copy">${IC.copy}Copy</button>
+        <button class="act" data-a="refine">${IC.refine}More precise</button>
+        <button class="act" data-a="rephrase">${IC.rephrase}Rephrase thought</button>
+        <button class="act" data-a="regen">${IC.regen}Regenerate</button>
+      </div>
+    </div>`;
+  // wire comprehension toggle
+  const tc = $('.tc', el);
+  if(tc){ $('.tc__pill',tc).addEventListener('click',()=>{
+    tc.classList.toggle('open');
+    $('.tc__pill',tc).setAttribute('aria-expanded', tc.classList.contains('open'));
+  });}
+  // wire actions
+  $$('.act', el).forEach(btn=>btn.addEventListener('click',()=>handleAction(btn, el)));
+  $('#chatInner').appendChild(el);
+  if(!instant) scrollBottom();
+  return el;
+}
+
+function handleAction(btn, msgEl){
+  const kind = btn.dataset.a;
+  if(kind==='copy'){
+    const txt = $('.answer', msgEl).innerText;
+    navigator.clipboard?.writeText(txt).catch(()=>{});
+    btn.classList.add('copied');
+    const orig = btn.innerHTML;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Copied`;
+    setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=orig;},1600);
+    return;
+  }
+  if(kind==='refine'){ toast('Recalibrating for higher precision…'); fakeRespond("Please sharpen this further — strip hedging and add the exact numbers.", true); return; }
+  if(kind==='rephrase'){
+    const lastUser = [...$$('.msg--user .bubble')].pop();
+    if(lastUser){ const ta=$('#promptInput'); ta.value = `Let me rephrase: ${lastUser.innerText.slice(0,140)}…`; autosize(ta); updateSend(); ta.focus(); toast('Original thought loaded for editing'); }
+    return;
+  }
+  if(kind==='regen'){ toast('Regenerating with fresh interpretation…'); const lastUser=[...$$('.msg--user .bubble')].pop(); fakeRespond(lastUser?lastUser.innerText:'Regenerate the last answer.', false); }
+}
+
+/* ---------- Thinking + simulated response ---------- */
+const STAGES = ['Reading intent…','Mapping subtext & assumptions…','Resolving ambiguity…','Calibrating precision…'];
+function showThinking(){
+  const el = document.createElement('div');
+  el.className = 'msg msg--ai'; el.id = 'thinkingRow';
+  el.innerHTML = `
+    <div class="avatar avatar--ai">${bfly('animated')}</div>
+    <div class="msg__col">
+      <div class="msg__head"><span class="msg__who">Hysteria</span></div>
+      <div class="thinking">
+        ${bfly('animated')}
+        <span class="thinking__label">Comprehending<span class="dots"></span></span>
+        <span class="thinking__stage" id="thinkStage">${STAGES[0]}</span>
+      </div>
+    </div>`;
+  $('#chatInner').appendChild(el); scrollBottom();
+  let i=0;
+  el._timer = setInterval(()=>{ i=(i+1)%STAGES.length; const s=$('#thinkStage'); if(s) s.textContent = STAGES[i]; }, 900);
+  return el;
+}
+
+function composeAnswer(userText){
+  const lower = userText.toLowerCase();
+  const wantsSteps = state.focus.steps || /(how|steps|walk|guide|plan)/.test(lower);
+  const direct = state.focus.direct;
+  const depthNote = {concise:'kept deliberately tight', balanced:'balanced for depth and speed', deep:'expanded with full reasoning'}[state.depth];
+  const intentGuess =
+    /(compare|vs|versus|tradeoff)/.test(lower) ? 'Nuanced comparison + decision guidance' :
+    /(bug|error|debug|fail|deadlock)/.test(lower) ? 'Diagnostic reasoning + reproduction strategy' :
+    /(write|draft|email|note|message)/.test(lower) ? 'Tone-calibrated drafting + subtext awareness' :
+    /(why|explain|understand)/.test(lower) ? 'Conceptual unpacking + first-principles clarity' :
+    'Multi-layered intent + actionable synthesis';
+  const toneGuess = state.focus.clarify ? 'Clear & direct, with assumptions surfaced' : 'Warm-precise, conclusion-first';
+
+  const c = {
+    intent:intentGuess, tone:toneGuess,
+    subtext:'Your phrasing suggests the practical stakes matter more than the theory — the answer leads with what changes your next action.',
+    ambiguity: state.focus.clarify ? 'Key term left undefined — interpreted in its most common working sense; flag me if you meant otherwise.' : 'Interpreted literally; ask “Clarify” anytime to expose hidden assumptions.',
+    tags:['Intent mapped', state.focus.clarify?'Assumptions surfaced':'Literal reading', wantsSteps?'Step decomposition on':`Depth: ${state.depth}`]
+  };
+
+  const body = `
+    ${direct?'':'<p>I read your thought as more than its literal wording — here is the answer, '+depthNote+'.</p>'}
+    <h3>${direct?'The short answer':'Core answer'}</h3>
+    <p>${escapeHtml(userText.slice(0,120))}${userText.length>120?'…':''} — the decisive factor is <strong>what you optimize over the next two weeks</strong>. Everything else is noise until that's fixed.</p>
+    ${wantsSteps?`<h3>Exact steps</h3><ol><li><strong>Isolate the variable</strong> that actually drives the outcome; drop the correlated-but-causal pretenders.</li><li><strong>Test cheaply:</strong> define the smallest experiment whose failure would change your mind.</li><li><strong>Commit with a reversal clause</strong> — decide now what evidence would undo the decision.</li></ol>`
+    :`<h3>Why this holds</h3><ul><li><strong>Structure beats cleverness</strong> — explicit assumptions fail more predictably, which is exactly what precision requires.</li><li><strong>Subtext drives satisfaction</strong> — answers that ignore the unasked question feel technically right and practically useless.</li></ul>`}
+    <div class="callout">${IC.bulb}<span>Want this sharper? Use <strong>More precise</strong> below, or switch to <strong>Deep &amp; Exact</strong> for the full derivation.</span></div>`;
+  return {html:body, c};
+}
+
+function fakeRespond(userText, refineMode){
+  if(state.busy) return;
+  state.busy = true; setComposerBusy(true);
+  const think = showThinking();
+  const delay = 1600 + Math.random()*1200;
+  setTimeout(()=>{
+    clearInterval(think._timer); think.remove();
+    const {html,c} = composeAnswer(refineMode ? 'Make the previous answer tighter and more exact, stripping all hedging.' : userText);
+    if(refineMode){ c.intent='Precision refinement pass'; c.tags=['Hedging removed','Numbers added','Same intent retained']; }
+    appendAI(html,c);
+    state.busy=false; setComposerBusy(false); updateSend(); scrollBottom();
+    if(!activeThread){
+      const title = userText.split(/[.!?\n]/)[0].slice(0,44) + (userText.length>44?'…':'');
+      $('#convTitle').textContent = title || 'Untitled thought';
+      const nt = {id:Date.now(),group:'Today',title:title||'Untitled thought',meta:`${state.depth} depth · 2 thoughts`,badge:'Live thread',seed:''};
+      threads.unshift(nt); activeThread = nt.id; renderThreads($('#searchInput').value);
+    }
+  }, delay);
+}
+
+/* ---------- Composer behavior ---------- */
+const ta = $('#promptInput');
+function autosize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,180)+'px'; }
+function updateSend(){ $('#btnSend').disabled = state.busy || !ta.value.trim(); }
+function setComposerBusy(b){ $('#convSub').textContent = b ? 'Comprehending your thought…' : 'Comprehension engine ready'; }
+ta.addEventListener('input',()=>{autosize(ta);updateSend();});
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+$('#btnSend').addEventListener('click',send);
+function send(){
+  const text = ta.value.trim();
+  if(!text || state.busy) return;
+  appendUser(text);
+  ta.value=''; autosize(ta); updateSend();
+  fakeRespond(text,false);
+}
+
+/* Clarify helper */
+$('#btnClarify').addEventListener('click',()=>{
+  const text = ta.value.trim();
+  if(!text){ toast('Type the rough thought first — I\'ll help sharpen it.'); ta.focus(); return; }
+  ta.value = `Here's a messy version of what I mean:\n\n"${text}"\n\nBefore answering, tell me: what do you think I'm really asking, and what's ambiguous?`;
+  autosize(ta); updateSend(); ta.focus(); toast('Clarification scaffold added');
+});
+$('#btnAttach').addEventListener('click',()=>toast('Context attachment — drag files onto the chat anytime'));
+
+/* Focus popover */
+$('#btnFocus').addEventListener('click',e=>{ e.stopPropagation(); $('#focusPop').classList.toggle('show'); });
+document.addEventListener('click',e=>{ if(!$('.focus-pop').contains(e.target)) $('#focusPop').classList.remove('show'); });
+$$('.focus-opt').forEach(o=>o.addEventListener('click',()=>{
+  o.classList.toggle('on');
+  state.focus[o.dataset.focus] = o.classList.contains('on');
+  syncFocusLabel();
+}));
+function syncFocusLabel(){
+  const n = Object.values(state.focus).filter(Boolean).length;
+  $('#focusCount').textContent = n ? `Focus · ${n}` : 'Focus modes';
+  $('#btnFocus').classList.toggle('on', n>0);
+}
+syncFocusLabel();
+
+/* Depth segmented controls */
+function bindSeg(container, key, onChange){
+  $$('button',container).forEach(b=>b.addEventListener('click',()=>{
+    $$('button',container).forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); onChange(b.dataset[key]);
+  }));
+}
+bindSeg($('.topbar .seg'),'depth',v=>{ state.depth=v; toast(`Precision: ${({concise:'Concise',balanced:'Balanced',deep:'Deep & Exact'})[v]}`); });
+bindSeg($('#segDefault'),'depth',v=>{ state.depth=v; $$('.seg').forEach(seg=>{$$('button',seg).forEach(x=>x.classList.toggle('on', x.dataset.depth===v));}); });
+bindSeg($('#segTc'),'tc',v=>{ state.tcPref=v; });
+bindSeg($('#segMotion'),'mo',v=>{
+  state.motion=v;
+  document.documentElement.style.setProperty('--ease', v==='still' ? 'linear' : 'cubic-bezier(.22,.8,.32,1)');
+  $$('.bfly').forEach(b=>{ if(v==='still'){b.classList.remove('animated','breathing');} });
+});
+
+/* ---------- Sidebar / drawer ---------- */
+function openDrawer(){ $('#sidebar').classList.add('open'); $('#scrim').classList.add('show'); }
+function closeDrawer(){ $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); }
+$('#btnMenu').addEventListener('click',openDrawer);
+$('#scrim').addEventListener('click',closeDrawer);
+
+$('#btnNewChat').addEventListener('click',()=>{ showWelcome(); ta.focus(); closeDrawer(); });
+$('#searchInput').addEventListener('input',e=>renderThreads(e.target.value));
+
+/* ---------- Modal ---------- */
+function openModal(){ $('#modalScrim').classList.add('show'); }
+function closeModal(){ $('#modalScrim').classList.remove('show'); }
+$('#btnSettings').addEventListener('click',openModal);
+$('#btnTopSettings').addEventListener('click',openModal);
+$('#btnDefaults').addEventListener('click',openModal);
+$('#btnModalClose').addEventListener('click',closeModal);
+$('#modalScrim').addEventListener('click',e=>{ if(e.target===$('#modalScrim')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); $('#focusPop').classList.remove('show'); closeDrawer(); }});
+
+/* ---------- Scroll helpers ---------- */
+const scroller = $('#chatScroll');
+function scrollBottom(force){
+  if(!force && scroller.dataset.away==='1') return;
+  requestAnimationFrame(()=>{ scroller.scrollTop = scroller.scrollHeight; });
+}
+scroller.addEventListener('scroll',()=>{
+  const away = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 140;
+  scroller.dataset.away = away ? '1':'0';
+  $('#jumpLatest').classList.toggle('show', away);
+});
+$('#jumpLatest').addEventListener('click',()=>{ scroller.dataset.away='0'; scroller.scrollTo({top:scroller.scrollHeight,behavior:'smooth'}); });
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  $('#toastMsg').textContent = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$('#toast').classList.remove('show'),2200);
+}
+
+/* ---------- Init ---------- */
+renderThreads();
+showWelcome();
+updateSend();
+</script>
+</body>
+</html>
